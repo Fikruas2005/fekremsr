@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+<title>Launching WonkaMada | WonkaFarm Brain</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;
+display:flex;align-items:center;
+justify-content:center;
+background:radial-gradient(
+ellipse at top,#205d43,#123c2d 65%);
+color:white;font-family:Arial,sans-serif;
+text-align:center;padding:24px
+}
+main{max-width:760px;width:100%;padding:40px 15px}
+.brand{letter-spacing:4px;color:#cde8d5;font-size:13px}
+h1{font-size:clamp(48px,8vw,80px);margin:20px 0 0}
+.subtitle{color:#b8e47b;font-size:22px}
+.tagline{font-size:19px;line-height:1.6}
+.spinner{
+width:56px;height:56px;
+border:4px solid #ffffff30;
+border-top-color:#b8e47b;
+border-radius:50%;margin:40px auto 25px;
+animation:spin 1s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{font-size:20px;font-weight:bold}
+.note{color:#cde8d5;font-size:14px;line-height:1.7}
+button,.btn{
+display:inline-block;padding:12px 20px;
+border-radius:8px;border:0;
+background:#b8e47b;color:#123c2d;
+font-weight:bold;text-decoration:none;
+cursor:pointer;margin:8px
+}
+footer{
+border-top:1px solid #ffffff30;
+margin-top:40px;padding-top:20px;
+font-size:13px;color:#cde8d5
+}
+a.back{color:#cde8d5}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+.spinner{animation:none}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">WONKAFARM BRAIN</div>
+<svg width="85" height="85" viewBox="0 0 100 100"
+style="margin-top:25px" aria-hidden="true">
+<circle cx="50" cy="50" r="46"
+fill="none" stroke="#b8e47b" stroke-width="2"/>
+<path d="M50 78 V35 M50 58 Q18 58 23 27 Q48 29 50 58
+M50 43 Q51 17 79 17 Q81 43 50 43"
+fill="none" stroke="#b8e47b"
+stroke-width="4" stroke-linecap="round"/>
+</svg>
+<h1>WonkaMada</h1>
+<p class="subtitle">Fertilizer Demand Intelligence</p>
+<p class="tagline">
+Know What Farmers Need. Predict What They Will Buy.
+</p>
+<div class="spinner" id="spinner"></div>
+<p class="status" id="status" role="status"
+aria-live="polite">Preparing your workspace</p>
+<p class="note" id="message">
+Connecting to the agricultural intelligence platform.
+</p>
+<p class="note" id="timer"></p>
+<div id="fallback" hidden>
+<button onclick="start()">Retry connection</button>
+<a class="btn"
+href="https://wonkamada.digitalagsystems.org">
+Open platform directly</a>
+</div>
+<noscript>
+<a class="btn"
+href="https://wonkamada.digitalagsystems.org">
+Open WonkaMada</a>
+</noscript>
+<footer>
+Scientific intelligence &middot; Farmer insights
+&middot; Enterprise forecasting
+<p><a class="back" href="/wonkamada/">
+Return to WonkaMada overview</a></p>
+</footer>
+</main>
+
+<script>
+const APP = "https://wonkamada.digitalagsystems.org";
+let generation = 0;
+
+const sleep = ms => new Promise(
+    resolve => setTimeout(resolve, ms)
+);
+
+function probe(){
+    return new Promise(resolve => {
+        const img = new Image();
+        const timer = setTimeout(
+            () => finish(false), 8000
+        );
+
+        function finish(ok){
+            clearTimeout(timer);
+            img.onload = null;
+            img.onerror = null;
+            resolve(ok);
+        }
+
+        img.onload = () => finish(img.naturalWidth > 0);
+        img.onerror = () => finish(false);
+
+        img.src = APP + "/favicon.png?probe=" + Date.now();
+    });
+}
+
+async function start(){
+    const current = ++generation;
+    const began = Date.now();
+
+    const status = document.getElementById("status");
+    const message = document.getElementById("message");
+    const timer = document.getElementById("timer");
+    const spinner = document.getElementById("spinner");
+    const fallback = document.getElementById("fallback");
+
+    fallback.hidden = true;
+    spinner.hidden = false;
+    timer.textContent = "";
+
+    status.textContent = "Preparing your workspace";
+    message.textContent =
+        "Connecting to WonkaMada agricultural intelligence.";
+
+    while(current === generation &&
+          Date.now() - began < 120000){
+
+        const available = await probe();
+
+        if(current !== generation) return;
+
+        if(available){
+            status.textContent = "Opening WonkaMada";
+            message.textContent =
+                "Your agricultural intelligence workspace is opening.";
+
+            await sleep(1000);
+
+            if(current === generation){
+                window.location.replace(APP);
+            }
+            return;
+        }
+
+        const elapsed = Math.floor(
+            (Date.now() - began) / 1000
+        );
+
+        timer.textContent =
+            "Connecting... " + elapsed + " seconds";
+
+        if(elapsed > 15){
+            message.textContent =
+                "Starting the intelligence platform. Thank you for your patience.";
+        }
+
+        await sleep(2500);
+    }
+
+    if(current !== generation) return;
+
+    spinner.hidden = true;
+    status.textContent = "Connection taking longer than expected";
+    message.textContent =
+        "Please retry or open WonkaMada directly.";
+    fallback.hidden = false;
+}
+
+start();
+</script>
+
+</body>
+</html>
