@@ -277,6 +277,23 @@
 @media(max-width:960px){.hero{min-height:0}.pillar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.pillar-grid{grid-template-columns:1fr}.pcard-top{padding:24px}.pcard-foot{padding:16px 24px}.cf-box{padding:22px}.hero h1{font-size:2.65rem}.engine{padding:18px}.hero{padding-top:100px}.nav-inner{padding:0 16px}}
 
+
+/* Independent section painting: prevent cross-section clipping while scrolling,
+   especially with Safari's backdrop-filter and transformed card layers. */
+html{scroll-behavior:auto}
+nav{background:var(--offwhite);backdrop-filter:none;-webkit-backdrop-filter:none}
+section[id]{position:relative;isolation:isolate;scroll-margin-top:86px}
+#services{z-index:0}
+#products{z-index:1;overflow:visible;background:var(--ink)}
+#products::before,#products::after{display:none}
+#products .container{position:relative;min-width:0}
+#products .prod-grid{align-items:stretch}
+#products .pcard-wrap{min-width:0;scroll-margin-top:86px;transition:background-color .2s,border-color .2s,box-shadow .2s}
+.reveal,.reveal.vis{opacity:1;transform:none;transition:none}
+#services .pillar,#products .pcard-wrap{will-change:auto}
+#services .pillar:hover,#products .pcard-wrap:hover{transform:none}
+#products .pcard-cta{max-width:100%;overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
@@ -646,14 +663,6 @@
 </footer>
 
 <script>
-  /* scroll reveal */
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach((e,i) => {
-      if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('vis'), i*70); obs.unobserve(e.target); }
-    });
-  },{threshold:0.07});
-  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
-
   /* mobile nav */
   let open=false;
   function toggleNav(){
